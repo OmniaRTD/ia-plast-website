@@ -11,13 +11,13 @@ Static website in English, Greek and Italian for TIA-PLAST (Erasmus+ KA210-ADU, 
 
 The build lists anything missing. `python3 build.py --preview` writes all pages into one file in `preview/` for review.
 
-## Files still needed
+## Publish the draft on GitHub Pages
 
-- `static/img/ulisse-logo.png`: official logo from Associazione Ulisse
-- `static/img/eu-cofunded-it.png`: official Italian EU emblem, RGB
-- `static/img/eu-cofunded-el.png`: replace with the official RGB version (the current one is converted from the CMYK print file)
+`.github/workflows/pages.yml` builds the site and publishes it at every push to `main`. Turn it on once: repository Settings > Pages > Source: GitHub Actions. The draft asks search engines not to list it; set `DRAFT = False` in `build.py` at launch.
 
-They are picked up automatically at the next build.
+## Documents
+
+Files whose name ends in `-draft.pdf` are shown as "Draft translation". When a final version arrives, add it without `-draft` and change the name in the "Files" sheet.
 
 ## Design
 

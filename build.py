@@ -23,7 +23,9 @@ SHORT = {
     'en': 'Oct Nov Dec Jan Feb Mar Apr May Jun Jul Aug Sep'.split(),
     'el': 'Οκτ Νοέ Δεκ Ιαν Φεβ Μάρ Απρ Μάι Ιούν Ιούλ Αύγ Σεπ'.split(),
     'it': 'ott nov dic gen feb mar apr mag giu lug ago set'.split()}
-# EU emblem per language. The official Italian file is still to be supplied.
+# While True, search engines are asked not to list the site. Set to False at launch.
+DRAFT = True
+# EU emblem per language
 EMBLEM = {'en': 'eu-cofunded-en.png', 'el': 'eu-cofunded-el.png', 'it': 'eu-cofunded-it.png'}
 warnings = []
 
@@ -100,9 +102,10 @@ class Page:
                 sys.exit(f'"{f}" is named in the Files sheet but is not in static/downloads')
             if f:
                 size = f'{(ROOT / "static/downloads" / f).stat().st_size / 1e6:.1f} MB'
-                inner = f'{icon("download")}<b lang="{l}">{name}</b><small>PDF, {size}</small>'
+                note = f'<br>{self.t("ui.draft")}' if f.endswith('-draft.pdf') else ''
+                inner = f'{icon("download")}<b lang="{l}">{name}</b><small>PDF, {size}{note}</small>'
                 out.append(f'<li><span class="dl">{inner}</span></li>' if PREVIEW else
-                           f'<li><a class="dl" href="{asset("downloads/" + f)}" download aria-label="{self.t("ui.download")}, {name}, {size}">{inner}</a></li>')
+                           f'<li><a class="dl" href="{asset("downloads/" + f)}" download aria-label="{self.t("ui.download")}, {name}, {size}{note.replace("<br>", ", ")}">{inner}</a></li>')
             else:
                 out.append(f'<li><span class="dl soon"><b lang="{l}">{name}</b><small>{self.t("ui.soon")}</small></span></li>')
         return f'<ul class="dls">{"".join(out)}</ul>'
@@ -219,11 +222,12 @@ def frame(p, page, body):
 <footer>{WAVES}<div class="wrap"><div class="logos">{p.emblem()}{p.ulisse()}<img class="omnia" src="{asset('img/omnia-logo.png')}" alt="Omnia"></div>
 <p>{t('footer.disclaimer')}</p><p>{t('footer.number')}: {PROJECT_NO}</p></div></footer>'''
 
+ROBOTS = '<meta name="robots" content="noindex">' if DRAFT else ''
 DESC = {l: pick(TEXT['home.intro'], l, 'home.intro') for l in LANGS}
 def document(lang, title, body, css, js, extra=''):
     return f'''<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title>{extra}
+<title>{title}</title>{ROBOTS}{extra}
 <link rel="stylesheet" href="{css}"></head><body>{body}<script src="{js}"></script></body></html>'''
 
 def main():
@@ -252,7 +256,7 @@ def main():
         about = ('<meta name="claude:search" content="Draft website for TIA-PLAST, an Erasmus+ project on plastic pollution and adult education. Seven pages in English, Greek and Italian: home, project, training material, citizen science, easy read, news, partners. White, navy and sea blue with waves and a drawing of a beach survey.">')
         (OUT / 'index.html').write_text(document('en', 'TIA-PLAST website', ''.join(views), 'style.css', 'site.js', about), encoding='utf-8')
     else:
-        (OUT / 'index.html').write_text('''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>TIA-PLAST</title>
+        (OUT / 'index.html').write_text(f'''<!DOCTYPE html><html lang="en"><head>{ROBOTS}<meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>TIA-PLAST</title>
 <script>var l=(navigator.language||'en').slice(0,2);location.replace((l==='el'||l==='it'?l:'en')+'/index.html')</script></head>
 <body><p><a href="en/index.html">English</a> | <a href="el/index.html">Ελληνικά</a> | <a href="it/index.html">Italiano</a></p></body></html>''', encoding='utf-8')
     print(f'{len(everything) * len(LANGS)} pages written to {OUT.name}/')
